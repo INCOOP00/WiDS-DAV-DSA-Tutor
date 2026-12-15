@@ -4,8 +4,7 @@
 
 ## Setup
 - LLM provider and model:
-  Grok
-  openai/gpt-oss-120b
+  Grok and openai/gpt-oss-120b
 - Embedding model:
   
 - Levels completed per task (e.g. T0: 1-2-3, T1: 1-2, ...):
