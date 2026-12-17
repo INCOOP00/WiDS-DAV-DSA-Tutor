@@ -17,8 +17,8 @@
 ## Task 1: Corpus and chunking
 | | fixed-size | heading-based |
 |---|---|---|
-| chunks |1887 |1048 |
-| min / median / max size |5/1000/1000 |31/966/15775 |
+| chunks |1858 |1040 |
+| min / median / max size |108/1000/1000 |31/974/15775 |
 
 - A badly cut fixed-size chunk and why it would hurt search:
 - One design decision you made, and why:
