@@ -21,8 +21,10 @@
 | min / median / max size |108/1000/1000 |31/974/15775 |
 
 - A badly cut fixed-size chunk and why it would hurt search:
-  > Line 1175, graph/dijkstra.md#f8 (cut in the middle of code): the text starts at v = j;, halfway through the C++ function. It has no function name and no setup, and it ends in an explanation sentence. A search for Dijkstra code could return half a function.
-  > Line 1177, graph/dijkstra.md#f10 (mixed topics): the text starts at h.push_back(s); and finishes the path-restoring code. It then runs into ## References and the practice links, so a search match would mostly return unrelated links.
+  
+> Line 1175, graph/dijkstra.md#f8 (cut in the middle of code): the text starts at v = j;, halfway through the C++ function. It has no function name and no setup, and it ends in an explanation sentence. A search for Dijkstra code could return half a function.
+
+> Line 1177, graph/dijkstra.md#f10 (mixed topics): the text starts at h.push_back(s); and finishes the path-restoring code. It then runs into ## References and the practice links, so a search match would mostly return unrelated links.
 - One design decision you made, and why:
 
 ## Task 2: BM25
