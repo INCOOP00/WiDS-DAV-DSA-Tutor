@@ -71,6 +71,14 @@ def chunk_fixed_size(text: str, size: int = 1000, overlap: int = 100) -> list[st
     # TODO (Task 1, Level 1)
     # Hint: step = size - overlap. Loop `start` over range(0, len(text), step) and take
     #       text[start:start + size]. Stop once a piece reaches the end of the text.
+    final=list()
+    length= len(text)
+    step=size-overlap
+    for start in range(0,length,step):
+        final.append(text[start:start+size])
+        if (start+size>=length):
+            break
+    return final
     raise NotImplementedError("Task 1 Level 1: chunk_fixed_size")
 
 
@@ -104,6 +112,66 @@ def split_into_sections(markdown: str) -> list[tuple[str, str]]:
     #             (append a marker like ("__noise__", []) for noise so its lines go nowhere useful)
     #       - otherwise append the line to the LAST section's list of lines
     #   finally join each section's lines with "\n", strip, and keep non-noise, non-empty ones.
+    markdown=strip_front_matter(markdown)
+
+    section : list[tuple[str,list[str]]]= [("Introduction",[])]
+
+    current_h2=""
+    inside_code=False
+    keep=True
+    inside_corr =False
+
+    for line in markdown.splitlines():
+
+        if line.strip().startswith("```"):
+            inside_code= not inside_code
+
+        if not inside_code:
+
+            if line.startswith("# "):
+                keep=True
+                continue
+
+            if line.startswith("## "):
+                keep=True
+                mat=re.search(r"^## (.*)$",line)
+                
+                if is_noise_heading(mat.group(1)):
+                    keep = False
+                    inside_corr=False
+                    continue
+
+                if keep:
+                    inside_corr= True
+                    current_h2=mat.group(1)
+                    section.append((current_h2,[]))
+                    continue
+
+            elif line.startswith("### ") and inside_corr:
+                keep =True
+                mat=re.search(r"^### (.*)$",line)
+
+                if is_noise_heading(mat.group(1)):
+                    keep=False
+                    continue
+
+                if keep:
+                    section.append((current_h2+" > "+mat.group(1),[]))
+                    continue
+            
+        if keep:
+            section[-1][1].append(line)
+
+    joined : list[tuple[str,str]]= []
+
+    for (path,body) in section:
+
+        bd = "\n".join(body).strip()
+
+        if bd :
+            joined.append((path,bd))
+            
+    return joined
     raise NotImplementedError("Task 1 Level 2: split_into_sections")
 
 
@@ -124,22 +192,45 @@ def merge_small_sections(sections: list[tuple[str, str]], min_chars: int = 300) 
     # Build a new list `merged` of [path, body] pairs (lists, so you can edit them).
     # For each (path, body): glue it onto merged[-1] if body is small OR merged[-1] is small,
     # otherwise start a new entry. Return a list of tuples.
+    merged:list[tuple[str, str]]=[]
+
+    for (path,body) in sections:
+
+        if not len(merged):
+            merged.append((path,body))
+            
+        elif len(body)<min_chars or len(merged[-1][1])<min_chars:
+            pathnex=f"{merged[-1][0]} + {path}"
+            bdy= f"{merged[-1][1]}\n\n{body}"
+            merged[-1]=(pathnex,bdy)
+
+        else:
+            merged.append((path,body))
+
+    return merged
+
     raise NotImplementedError("Task 1 Level 3: merge_small_sections")
 
 
 def _blocks(body: str) -> list[str]:
     """Paragraphs separated by blank lines, but a ``` code block is always kept in one piece."""
     blocks, current, in_code = [], [], False
+
     for line in body.splitlines():
+
         if line.strip().startswith("```"):
             in_code = not in_code
+
         if not in_code and line.strip() == "" and current:
             blocks.append("\n".join(current))
             current = []
+
         elif not (line.strip() == "" and not current):
             current.append(line)
+
     if current:
         blocks.append("\n".join(current))
+
     return blocks
 
 
@@ -151,6 +242,27 @@ def split_large_section(body: str, max_chars: int = 2500) -> list[str]:
     # Use the helper _blocks(body): it gives you paragraphs, with code blocks kept whole.
     # Add blocks to a `current` part until adding the next one would go over max_chars,
     # then start a new part.
+    blocks = _blocks(body)
+
+    parts = []
+    current = ""
+
+    for block in blocks:
+        if not current:
+            current = block
+
+        elif len(current) + 2 + len(block) > max_chars:
+            parts.append(current)
+            current = block
+
+        else:
+            current += "\n\n" + block
+
+    if current:
+        parts.append(current)
+
+    return parts
+
     raise NotImplementedError("Task 1 Level 3: split_large_section")
 
 
