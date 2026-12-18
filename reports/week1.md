@@ -11,7 +11,26 @@
 
 ## Task 0: First LLM call
 - Best hallucination caught (question / LLM answer / correct answer / why it went wrong):
+  
+    Question:
+  > "Can Dijkstra's algorithm handle negative edge weights if there are no negative cycles?" (python scripts/ask.py "..." --no-rag)
+
+    LLM Answer:
+  > It said no, and gave a counterexample to show Dijkstra failing. The conclusion was reasonable, but the counterexample was wrong in both runs I tried:
+  >
+  >Run 1: it gave a 6-vertex graph where s→b→d→t costs 1+2−5 = −2. Dijkstra's output of −2 is the true shortest distance, so nothing fails. The diagram also put the −5 on b→d while the table   put it on d→t.
+  >
+  >Run 2: it gave a 3-vertex graph (s→A = 2, A→t = 2, s→t = −1). Its own trace ended with "Dijkstra reports dist(t) = –1 (correct)", which contradicts the heading "Dijkstra fails".
+
+  Correct Answer:
+  >   Standard Dijkstra is not guaranteed to work with negative edges, even without negative cycles. A real counterexample is s→a = 2, s→b = 3, b→a = −2. Dijkstra settles a with distance 2, then reaches b and finds a path to a of cost 3−2 = 1. But a is already settled, so it keeps 2, while the true distance is 1. For graphs with negative edges and no negative cycles, use Bellman-Ford.
+
+  Why It Went Wrong:
+  > The model reproduced the shape of a counterexample (a small graph, a table, a step-by-step trace) without checking that the numbers actually break the algorithm. A failure needs a vertex that is settled and then improved by a later path through a negative edge, and neither graph has that. Because the two runs gave two different wrong graphs, the model isn't recalling a known example. It builds a plausible one each time. The tables and traces make the answer look more reliable than it is, and the correct first paragraph hides the error. A retrieved passage from the knowledge base would give the model a checked explanation to cite instead.
 - What changing the system prompt did:
+  
+  >The system prompt changed how the answer was written, not what the model knew. With "You are a tutor for a first-year student. Use one small example. Max 5 sentences.", the reply was a short paragraph with one worked example ([1,2,4,5,7], target 9, where the left pointer moves once and finds the pair). It followed the limit only loosely: it had 5 lines, but one line held three sentences, so it was about 7 sentences in total. With "You are a pirate.", the reply used pirate language but also grew into a long tutorial with headings, a table of five patterns, C++ code and a section on when the method fails, and it was cut off before the end. That prompt said nothing about length or level, so the model filled the gap. The facts were correct in both replies, so a system prompt controls tone, length and format, and the more specific it is, the more focused the answer.
+
 - *(Level 3)* average latency, tokens per call, temperature experiment:
 
 ## Task 1: Corpus and chunking
