@@ -26,6 +26,8 @@
 
 > Line 1177, graph/dijkstra.md#f10 (mixed topics): the text starts at h.push_back(s); and finishes the path-restoring code. It then runs into ## References and the practice links, so a search match would mostly return unrelated links.
 - One design decision you made, and why:
+  
+> I initially assumed all noise sections would sit at the end of an article, with nothing useful after them. That was true for most articles, but a few had useful ## sections after a noise one. So I couldn't just stop at the first noise heading. I added another variable, inside_corr (inside correct), that tracks whether I'm currently inside a correct (non-noise) ## section. It is reset at every ## heading, so each section is judged on its own, and noise in one section doesn't affect the sections after it.
 
 ## Task 2: BM25
 - Worked example result (your scores for "negative weights"):
