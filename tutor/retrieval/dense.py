@@ -19,6 +19,10 @@ def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
     """cos(angle between a and b) = (a . b) / (|a| * |b|).  1 = same direction, 0 = unrelated.
     Return 0.0 if either vector is all zeros."""
     # TODO (Task 3, Level 1)   Hint: np.dot and np.linalg.norm
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
+    if na == 0 or nb == 0:
+        return 0.0
+    return float(np.dot(a, b) / (na * nb))
     raise NotImplementedError("Task 3 Level 1: cosine_similarity")
 
 
@@ -28,6 +32,9 @@ def normalize_rows(matrix: np.ndarray) -> np.ndarray:
     # TODO (Task 3, Level 1)
     # Hint: np.linalg.norm(matrix, axis=1, keepdims=True) gives each row's length.
     #       Replace zero lengths by 1 before dividing (so you don't divide by zero).
+    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+    norms[norms == 0] = 1
+    return matrix / norms
     raise NotImplementedError("Task 3 Level 1: normalize_rows")
 
 
@@ -71,6 +78,15 @@ class DenseRetriever:
         # TODO (Task 3, Level 3): caching. Embedding 1000+ chunks takes a while on a laptop.
         # path = self._cache_path(); if it is not None and exists -> return np.load(path)
         # otherwise compute, then save with np.save(path, matrix) (create the folder first).
+        path = self._cache_path()
+        if path is not None and path.exists():
+            return np.load(path)
+        texts = [c.index_text() for c in self.chunks]
+        matrix = normalize_rows(np.asarray(self.encoder.encode(texts, show_progress=True), dtype=float))
+        if path is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            np.save(path, matrix)
+        return matrix
         raise NotImplementedError("Task 3 Level 2: DenseRetriever.build")
 
     def _cache_path(self) -> Path | None:
@@ -91,6 +107,11 @@ class DenseRetriever:
         # 2. similarities = self.matrix @ q   (one number per chunk; works because rows are normalized)
         # 3. take the k highest (np.argsort(-sims)[:k] is fine; np.argpartition is faster)
         # 4. return [(self.chunks[i], float(sims[i])), ...] best first
+        q = np.asarray(self.encoder.encode([self.query_prefix + query]), dtype=float)
+        q = normalize_rows(q)[0]
+        sims = self.matrix @ q
+        top = np.argsort(-sims)[:k]
+        return [(self.chunks[i], float(sims[i])) for i in top]
         raise NotImplementedError("Task 3 Level 2: DenseRetriever.search")
 
 
@@ -107,6 +128,12 @@ def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> list[tuple
     # TODO (Task 3, Level 3)
     # scores = {}; for each ranking, for rank, cid in enumerate(ranking, start=1): add 1/(k + rank)
     # Remember where each id was first seen so you can break ties as described.
+    scores, first_seen = {}, {}
+    for ranking in rankings:
+        for rank, cid in enumerate(ranking, start=1):
+            scores[cid] = scores.get(cid, 0.0) + 1 / (k + rank)
+            first_seen.setdefault(cid, len(first_seen))
+    return sorted(scores.items(), key=lambda item: (-item[1], first_seen[item[0]]))
     raise NotImplementedError("Task 3 Level 3: reciprocal_rank_fusion")
 
 

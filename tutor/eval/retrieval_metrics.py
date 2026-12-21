@@ -15,6 +15,8 @@ def hit_at_k(retrieved_docs: list[str], gold_docs: list[str], k: int) -> bool:
     retrieved_docs is in rank order and may contain the same doc several times
     (several chunks from one article)."""
     # TODO (Task 4, Level 1)   One line is enough. Hint: any(...)
+    gold = set(gold_docs)
+    return any(doc in gold for doc in retrieved_docs[:k])
     raise NotImplementedError("Task 4 Level 1: hit_at_k")
 
 
@@ -25,6 +27,10 @@ def recall_at_k(retrieved_docs: list[str], gold_docs: list[str], k: int) -> floa
     """Fraction of the gold docs that appear somewhere in the first k retrieved docs.
     gold = [A, B], top-k contains A only -> 0.5.  Empty gold list -> 0.0."""
     # TODO (Task 4, Level 2)   Hint: turn gold_docs and retrieved_docs[:k] into sets.
+    gold = set(gold_docs)
+    if not gold:
+        return 0.0
+    return len(gold & set(retrieved_docs[:k])) / len(gold)
     raise NotImplementedError("Task 4 Level 2: recall_at_k")
 
 
@@ -36,6 +42,11 @@ def reciprocal_rank(retrieved_docs: list[str], gold_docs: list[str]) -> float:
     Gold at position 1 -> 1.0, at position 4 -> 0.25, never -> 0.0.
     The average of this over all questions is called MRR (Mean Reciprocal Rank)."""
     # TODO (Task 4, Level 3)   Hint: enumerate(retrieved_docs, start=1)
+    gold = set(gold_docs)
+    for rank, doc in enumerate(retrieved_docs, start=1):
+        if doc in gold:
+            return 1 / rank
+    return 0.0
     raise NotImplementedError("Task 4 Level 3: reciprocal_rank")
 
 

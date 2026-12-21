@@ -1,5 +1,6 @@
 # secrets
 .env
+.myenv
 # downloaded / generated data
 data/
 outputs/
