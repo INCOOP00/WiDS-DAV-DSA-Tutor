@@ -63,7 +63,7 @@ def chat(messages: list[dict], model: str | None = None, temperature: float = 0.
             print(f"API error ({e}); retrying in {wait}s...")
             time.sleep(wait)
 
-    usage = response.usage
+    usage = getattr(response, "usage", None)
     LOG.append({
         "model": model,
         "seconds": elapsed,
